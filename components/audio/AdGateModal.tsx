@@ -55,7 +55,7 @@ function AdGateModal({ shopeeUrl, onUnlock, onClose }: AdGateModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#2B0A18]/60 px-4">
-      <div className="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl scrollbar-hide">
+      <div className="relative max-h-[95vh] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 shadow-xl scrollbar-hide">
         <button
           type="button"
           onClick={onClose}
@@ -86,7 +86,7 @@ function AdGateModal({ shopeeUrl, onUnlock, onClose }: AdGateModalProps) {
           rel="noopener noreferrer"
           className="mt-4 block overflow-hidden rounded-xl border border-[#F1D6E0]/60 hover:opacity-95"
         >
-          <div className="relative flex h-44 items-center justify-center bg-linear-to-br from-[#7A1140] to-[#D6336C]/40 text-sm text-white/70">
+          <div className="relative flex h-100 items-center justify-center bg-linear-to-br from-[#7A1140] to-[#D6336C]/40 text-sm text-white/70">
             {isLoadingImage ? (
               <span className="animate-pulse">Đang tải xem trước...</span>
             ) : imageUrl ? (

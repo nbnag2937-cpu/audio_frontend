@@ -6,6 +6,13 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "1gb",
     },
   },
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "**.ibyteimg.com" },
+      { protocol: "https", hostname: "**.tiktokcdn.com" },
+      { protocol: "https", hostname: "**.tiktokcdn-us.com" },
+    ],
+  },
 };
 
 export default nextConfig;

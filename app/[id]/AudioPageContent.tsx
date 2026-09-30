@@ -19,11 +19,7 @@ import {
   completeAudioAction,
 } from "@/actions/user.actions";
 import { ApiRequestError } from "@/lib/api-client";
-import {
-  formatDuration,
-  formatListenCount,
-  formatVietnameseDate,
-} from "@/lib/format";
+import { formatDuration, formatVietnameseDate } from "@/lib/format";
 import { consumeAutoplayNext, markAutoplayNext } from "@/lib/autoplay";
 import EpisodeList from "@/components/audio/EpisodeList";
 import RecommendedList from "@/components/audio/RecommendedList";
@@ -276,7 +272,7 @@ function AudioPageContent({ audioId }: AudioPageContentProps) {
       await unlockTodayAction();
       setIsAdModalOpen(false);
       await requestPlaybackFor(audio);
-    } catch (error) {
+    } catch {
       setStreamError("Không xác nhận được mở khóa, vui lòng thử lại.");
     } finally {
       setIsUnlocking(false);
