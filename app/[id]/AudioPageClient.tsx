@@ -3,9 +3,10 @@
 import { useParams } from "next/navigation";
 import AudioPageContent from "./AudioPageContent";
 
-function AudioPageClient() {
+function AudioPageClient({ id }: { id?: string }) {
   const params = useParams<{ id: string }>();
-  const audioId = params.id;
+  // /audio/[slug] truyen id vao, vi URL nay khong co params.id
+  const audioId = id ?? params.id;
 
   return <AudioPageContent key={audioId} audioId={audioId} />;
 }

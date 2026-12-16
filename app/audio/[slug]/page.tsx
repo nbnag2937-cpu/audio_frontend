@@ -102,7 +102,7 @@ export default async function Page({ params }: PageProps) {
       />
       <Header />
       <h1 className="sr-only">{audio.title}</h1>
-      <AudioPageClient />
+      <AudioPageClient id={audio.id} />
 
       <nav aria-label="Audio liên quan" className="mx-auto max-w-3xl px-4 py-6">
         <h2 className="mb-2 text-lg font-bold">Audio liên quan</h2>
