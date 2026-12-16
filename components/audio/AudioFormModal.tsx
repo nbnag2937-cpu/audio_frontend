@@ -6,6 +6,7 @@ import Modal from "@/components/ui/Modal";
 import Textarea from "@/components/ui/Textarea";
 import Input from "../ui/Input copy";
 import Button from "../ui/Button copy";
+import { uploadAdImageAction } from "@/actions/ad-image.actions";
 
 interface AudioFormModalProps {
   open: boolean;
@@ -43,9 +44,31 @@ function AudioFormModalContent({
   const [description, setDescription] = useState(audio?.description ?? "");
   const [adLinkUrl, setAdLinkUrl] = useState(audio?.adLinkUrl ?? "");
   const [adImageUrl, setAdImageUrl] = useState(audio?.adImageUrl ?? "");
+  const [uploading, setUploading] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  async function handleImage(image: File | undefined) {
+    if (!image) return;
+    setError(null);
+    if (image.size > 5 * 1024 * 1024) {
+      setError("Ảnh tối đa 5MB");
+      return;
+    }
+    setUploading(true);
+    try {
+      const formData = new FormData();
+      formData.set("image", image);
+      const result = await uploadAdImageAction(formData);
+      if (result.url) setAdImageUrl(result.url);
+      else setError(result.error ?? "Không tải được ảnh");
+    } catch {
+      setError("Không tải được ảnh, hãy tải lại trang rồi thử lại");
+    } finally {
+      setUploading(false);
+    }
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -128,18 +151,35 @@ function AudioFormModalContent({
         </div>
         <div>
           <label className="mb-1 block text-sm text-zinc-400">
-            Link ảnh sản phẩm
+            Ảnh sản phẩm
           </label>
-          <Input
-            type="url"
-            value={adImageUrl}
-            onChange={(event) => setAdImageUrl(event.target.value)}
-            placeholder="https://down-vn.img.susercontent.com/file/..."
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(event) => handleImage(event.target.files?.[0])}
+            disabled={uploading}
+            className="w-full text-sm text-zinc-300 file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-500 file:px-3 file:py-2 file:text-sm file:font-semibold file:text-[#06140f]"
           />
-          <p className="mt-1 text-xs text-zinc-500">
-            Trên Shopee: chuột phải vào ảnh sản phẩm, chọn &quot;Sao chép địa
-            chỉ hình ảnh&quot; rồi dán vào đây.
-          </p>
+          {uploading && (
+            <p className="mt-1 text-xs text-zinc-400">Đang tải ảnh lên...</p>
+          )}
+          {adImageUrl && (
+            <div className="mt-2 flex items-end gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={adImageUrl}
+                alt="Ảnh sản phẩm"
+                className="h-24 rounded-lg object-contain"
+              />
+              <button
+                type="button"
+                onClick={() => setAdImageUrl("")}
+                className="cursor-pointer text-xs text-red-400 hover:underline"
+              >
+                Xóa ảnh
+              </button>
+            </div>
+          )}
         </div>
         {!isEdit && (
           <div>
@@ -160,7 +200,7 @@ function AudioFormModalContent({
           <Button type="button" variant="secondary" onClick={onClose}>
             Hủy
           </Button>
-          <Button type="submit" disabled={saving}>
+          <Button type="submit" disabled={saving || uploading}>
             {saving ? "Đang lưu..." : "Lưu"}
           </Button>
         </div>
