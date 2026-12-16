@@ -11,6 +11,8 @@ const NAV_ITEMS = [
   { href: "/super-admin/dashboard", label: "Tổng quan" },
   { href: "/super-admin/admins", label: "Quản lý Admin" },
   { href: "/super-admin/audios", label: "Toàn bộ Audio" },
+  { href: "/super-admin/categories", label: "Danh mục" },
+  { href: "/super-admin/series", label: "Seri truyện" },
 ];
 
 export default async function SuperAdminProtectedLayout({

@@ -14,6 +14,7 @@ export interface AudioItem {
   description: string;
   adLinkUrl: string;
   adImageUrl: string;
+  seriesId: string;
   status: AudioStatus;
   totalListened: number;
   totalListening: number;

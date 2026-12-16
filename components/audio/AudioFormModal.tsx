@@ -1,6 +1,9 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { listSeriesAction } from "@/actions/catalog.actions";
+import { SeriesItem } from "@/types/catalog";
 import { AudioItem } from "@/types/audio";
 import Modal from "@/components/ui/Modal";
 import Textarea from "@/components/ui/Textarea";
@@ -19,6 +22,7 @@ interface AudioFormModalProps {
       description?: string;
       adLinkUrl?: string;
       adImageUrl?: string;
+      seriesId?: string;
     },
   ) => Promise<AudioItem>;
   onClose: () => void;
@@ -44,6 +48,12 @@ function AudioFormModalContent({
   const [description, setDescription] = useState(audio?.description ?? "");
   const [adLinkUrl, setAdLinkUrl] = useState(audio?.adLinkUrl ?? "");
   const [adImageUrl, setAdImageUrl] = useState(audio?.adImageUrl ?? "");
+  const scope = usePathname().startsWith("/super-admin") ? "super" : "admin";
+  const [seriesId, setSeriesId] = useState(audio?.seriesId ?? "");
+  const [seriesList, setSeriesList] = useState<SeriesItem[]>([]);
+  useEffect(() => {
+    listSeriesAction(scope).then((result) => setSeriesList(result.data ?? []));
+  }, [scope]);
   const [uploading, setUploading] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -81,6 +91,7 @@ function AudioFormModalContent({
           description,
           adLinkUrl,
           adImageUrl,
+          seriesId,
         });
       } else {
         if (!file) {
@@ -96,6 +107,9 @@ function AudioFormModalContent({
         }
         if (adImageUrl) {
           formData.set("adImageUrl", adImageUrl);
+        }
+        if (seriesId) {
+          formData.set("seriesId", seriesId);
         }
         // Khong append "title" nua - BE se tu sinh dang "Audio N"
         await createAction(formData);
@@ -127,6 +141,23 @@ function AudioFormModalContent({
             />
           </div>
         )}
+        <div>
+          <label className="mb-1 block text-sm text-zinc-400">
+            Seri truyện
+          </label>
+          <select
+            value={seriesId}
+            onChange={(event) => setSeriesId(event.target.value)}
+            className="w-full rounded-lg border border-[#24443a] bg-[#0c1e19] px-3 py-2 text-sm text-white"
+          >
+            <option value="">Không thuộc seri nào</option>
+            {seriesList.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.categoryName} / {item.name}
+              </option>
+            ))}
+          </select>
+        </div>
         <div>
           <label className="mb-1 block text-sm text-zinc-400">Mô tả</label>
           <Textarea

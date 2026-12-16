@@ -101,6 +101,7 @@ export async function updateAudioAction(
     description?: string;
     adLinkUrl?: string;
     adImageUrl?: string;
+    seriesId?: string;
   },
 ): Promise<AudioItem> {
   const token = await requireAdminToken();

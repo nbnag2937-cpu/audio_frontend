@@ -123,6 +123,7 @@ export function updateAudio(
     description?: string;
     adLinkUrl?: string;
     adImageUrl?: string;
+    seriesId?: string;
   },
 ): Promise<AudioItem> {
   return apiFetch<AudioItem>(`/api/audios/${audioId}`, {

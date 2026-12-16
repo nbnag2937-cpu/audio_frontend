@@ -10,6 +10,7 @@ import AuthShell from "@/components/auth/AuthShell";
 const NAV_ITEMS = [
   { href: "/admin/dashboard", label: "Tổng quan" },
   { href: "/admin/audios", label: "Audio của tôi" },
+  { href: "/admin/series", label: "Seri truyện" },
 ];
 
 export default async function AdminProtectedLayout({
