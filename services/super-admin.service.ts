@@ -118,7 +118,12 @@ export function createAudio(
 export function updateAudio(
   token: string,
   audioId: string,
-  payload: { title?: string; description?: string },
+  payload: {
+    title?: string;
+    description?: string;
+    adLinkUrl?: string;
+    adImageUrl?: string;
+  },
 ): Promise<AudioItem> {
   return apiFetch<AudioItem>(`/api/audios/${audioId}`, {
     method: "PUT",

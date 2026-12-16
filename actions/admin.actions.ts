@@ -96,7 +96,12 @@ export async function createAudioAction(
 /** Action: cap nhat title/description cua 1 audio */
 export async function updateAudioAction(
   audioId: string,
-  payload: { title?: string; description?: string },
+  payload: {
+    title?: string;
+    description?: string;
+    adLinkUrl?: string;
+    adImageUrl?: string;
+  },
 ): Promise<AudioItem> {
   const token = await requireAdminToken();
   const audio = await updateAudio(token, audioId, payload);

@@ -131,7 +131,12 @@ export async function createAudioAction(
 /** Action: cap nhat audio cua BAT KY admin nao */
 export async function updateAudioAction(
   audioId: string,
-  payload: { title?: string; description?: string },
+  payload: {
+    title?: string;
+    description?: string;
+    adLinkUrl?: string;
+    adImageUrl?: string;
+  },
 ): Promise<AudioItem> {
   const token = await requireSuperAdminToken();
   const audio = await updateAudio(token, audioId, payload);

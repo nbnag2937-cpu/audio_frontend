@@ -1,53 +1,18 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useState } from "react";
-
 interface AdGateModalProps {
   shopeeUrl: string;
+  imageUrl?: string;
   onUnlock: () => void;
   onClose: () => void;
 }
 
-function AdGateModal({ shopeeUrl, onUnlock, onClose }: AdGateModalProps) {
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [isFetching, setIsFetching] = useState(false);
-
-  const isLoadingImage =
-    Boolean(shopeeUrl) && (isFetching || (!imageUrl && isFetching));
-
-  useEffect(() => {
-    if (!shopeeUrl) return;
-
-    let isMounted = true;
-
-    Promise.resolve().then(() => {
-      if (isMounted) setIsFetching(true);
-    });
-
-    fetch(`/api/og-preview?url=${encodeURIComponent(shopeeUrl)}`)
-      .then((res) => {
-        // console.log("[og-preview] status:", res.status, res.ok);
-        return res.json();
-      })
-      .then((data) => {
-        // console.log("[og-preview] response data:", data);
-        if (isMounted && data.imageUrl) {
-          setImageUrl(data.imageUrl);
-        }
-      })
-      .catch((err) => {
-        // console.error("[og-preview] fetch error:", err);
-      })
-      .finally(() => {
-        if (isMounted) setIsFetching(false);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [shopeeUrl]);
-
+function AdGateModal({
+  shopeeUrl,
+  imageUrl,
+  onUnlock,
+  onClose,
+}: AdGateModalProps) {
   const handleUnlock = () => {
     window.open(shopeeUrl, "_blank", "noopener,noreferrer");
     onUnlock();
@@ -86,20 +51,19 @@ function AdGateModal({ shopeeUrl, onUnlock, onClose }: AdGateModalProps) {
           rel="noopener noreferrer"
           className="mt-4 block overflow-hidden rounded-xl border border-[#F1D6E0]/60 hover:opacity-95"
         >
-          <div className="relative flex h-100 items-center justify-center bg-linear-to-br from-[#7A1140] to-[#D6336C]/40 text-sm text-white/70">
-            {isLoadingImage ? (
-              <span className="animate-pulse">Đang tải xem trước...</span>
-            ) : imageUrl ? (
-              <Image
-                src={imageUrl}
-                alt="Shopee Preview"
-                fill
-                className="object-cover"
-              />
-            ) : (
-              <span>Banner quảng cáo</span>
-            )}
-          </div>
+          {imageUrl ? (
+            // Ảnh do admin dán link, có thể từ bất kỳ domain nào
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={imageUrl}
+              alt="Sản phẩm trên Shopee"
+              className="block w-full object-contain"
+            />
+          ) : (
+            <div className="flex h-60 items-center justify-center bg-linear-to-br from-[#7A1140] to-[#D6336C]/40 text-sm text-white/70">
+              Banner quảng cáo
+            </div>
+          )}
         </a>
 
         <p className="mt-4 text-center text-sm text-black/60">

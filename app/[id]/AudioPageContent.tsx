@@ -343,6 +343,7 @@ function AudioPageContent({ audioId }: AudioPageContentProps) {
       {isAdModalOpen && (
         <AdGateModal
           shopeeUrl={audio.adLinkUrl}
+          imageUrl={audio.adImageUrl}
           onUnlock={handleUnlockAd}
           onClose={() => setIsAdModalOpen(false)}
         />

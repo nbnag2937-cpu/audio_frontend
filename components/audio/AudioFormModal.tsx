@@ -13,7 +13,12 @@ interface AudioFormModalProps {
   createAction: (formData: FormData) => Promise<AudioItem>;
   updateAction: (
     id: string,
-    payload: { title?: string; description?: string; adLinkUrl?: string },
+    payload: {
+      title?: string;
+      description?: string;
+      adLinkUrl?: string;
+      adImageUrl?: string;
+    },
   ) => Promise<AudioItem>;
   onClose: () => void;
   onSaved: () => void;
@@ -37,6 +42,7 @@ function AudioFormModalContent({
   const [title, setTitle] = useState(audio?.title ?? "");
   const [description, setDescription] = useState(audio?.description ?? "");
   const [adLinkUrl, setAdLinkUrl] = useState(audio?.adLinkUrl ?? "");
+  const [adImageUrl, setAdImageUrl] = useState(audio?.adImageUrl ?? "");
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -47,7 +53,12 @@ function AudioFormModalContent({
     setSaving(true);
     try {
       if (isEdit && audio) {
-        await updateAction(audio.id, { title, description, adLinkUrl });
+        await updateAction(audio.id, {
+          title,
+          description,
+          adLinkUrl,
+          adImageUrl,
+        });
       } else {
         if (!file) {
           setError("Vui lòng chọn file audio");
@@ -59,6 +70,9 @@ function AudioFormModalContent({
         formData.set("description", description);
         if (adLinkUrl) {
           formData.set("adLinkUrl", adLinkUrl);
+        }
+        if (adImageUrl) {
+          formData.set("adImageUrl", adImageUrl);
         }
         // Khong append "title" nua - BE se tu sinh dang "Audio N"
         await createAction(formData);
@@ -110,6 +124,21 @@ function AudioFormModalContent({
           />
           <p className="mt-1 text-xs text-zinc-500">
             Để trống sẽ dùng link quảng cáo mặc định của hệ thống.
+          </p>
+        </div>
+        <div>
+          <label className="mb-1 block text-sm text-zinc-400">
+            Link ảnh sản phẩm
+          </label>
+          <Input
+            type="url"
+            value={adImageUrl}
+            onChange={(event) => setAdImageUrl(event.target.value)}
+            placeholder="https://down-vn.img.susercontent.com/file/..."
+          />
+          <p className="mt-1 text-xs text-zinc-500">
+            Trên Shopee: chuột phải vào ảnh sản phẩm, chọn &quot;Sao chép địa
+            chỉ hình ảnh&quot; rồi dán vào đây.
           </p>
         </div>
         {!isEdit && (
