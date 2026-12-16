@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { href: "/super-admin/audios", label: "Toàn bộ Audio" },
   { href: "/super-admin/categories", label: "Danh mục" },
   { href: "/super-admin/series", label: "Seri truyện" },
+  { href: "/super-admin/shopee", label: "Link Shopee mặc định" },
 ];
 
 export default async function SuperAdminProtectedLayout({

@@ -177,7 +177,7 @@ function AudioFormModalContent({
             placeholder="https://s.shopee.vn/xxxxxxxx"
           />
           <p className="mt-1 text-xs text-zinc-500">
-            Để trống sẽ dùng link quảng cáo mặc định của hệ thống.
+            Để trống sẽ dùng link Shopee mặc định của tài khoản đăng truyện.
           </p>
         </div>
         <div>

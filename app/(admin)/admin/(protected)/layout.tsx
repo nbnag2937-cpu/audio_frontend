@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { href: "/admin/dashboard", label: "Tổng quan" },
   { href: "/admin/audios", label: "Audio của tôi" },
   { href: "/admin/series", label: "Seri truyện" },
+  { href: "/admin/shopee", label: "Link Shopee mặc định" },
 ];
 
 export default async function AdminProtectedLayout({
