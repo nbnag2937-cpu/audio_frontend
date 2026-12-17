@@ -1,4 +1,4 @@
-import { listAudiosAction } from "@/actions/user.actions";
+import { getAudioDetailAction, listAudiosAction } from "@/actions/user.actions";
 import { AudioItem } from "@/types/audio";
 
 const MAX_PAGE_SIZE = 100;
@@ -63,8 +63,12 @@ export async function getNewReleaseAudio(count = 4): Promise<AudioItem[]> {
 }
 
 export async function getAudioById(id: string): Promise<AudioItem | undefined> {
-  const all = await getAllAudio();
-  return all.find((audio) => audio.id === id);
+  // Hoi thang backend: danh sach cache 5 phut chua co truyen moi dang
+  try {
+    return await getAudioDetailAction(id);
+  } catch {
+    return undefined;
+  }
 }
 
 export async function getAdjacentAudioId(
@@ -115,6 +119,9 @@ export async function fetchRecommendedAudio(
 export async function fetchAudioBySlug(
   slug: string,
 ): Promise<AudioItem | undefined> {
+  // id la uuid 36 ky tu o cuoi slug, id cu dang khac thi tim trong danh sach
+  const uuid = slug.match(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/)?.[0];
+  if (uuid) return getAudioById(uuid);
   const all = await getAllAudio();
   return all.find((audio) => slug.endsWith(`-${audio.id}`));
 }

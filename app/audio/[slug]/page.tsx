@@ -9,21 +9,16 @@ import { formatListenCount, formatVietnameseDate } from "@/lib/format";
 import {
   fetchAudioBySlug,
   fetchRelatedAudios,
-  fetchAllAudios,
 } from "@/services/audio.service";
 
 const SITE_NAME = "Audio Không Quảng Cáo";
 const SITE_URL = "https://www.audiokhongquangcao.site";
 
-export const revalidate = 3600;
+// Khong cache trang: truyen moi dang tung bi luu thanh 404 trong 1 gio
+export const dynamic = "force-dynamic";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
-}
-
-export async function generateStaticParams() {
-  const list = await fetchAllAudios({ limit: 100 });
-  return list.map((a) => ({ slug: audioPath(a).replace("/audio/", "") }));
 }
 
 export async function generateMetadata({
