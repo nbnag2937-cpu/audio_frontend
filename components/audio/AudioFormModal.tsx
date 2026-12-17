@@ -111,7 +111,10 @@ function AudioFormModalContent({
         if (seriesId) {
           formData.set("seriesId", seriesId);
         }
-        // Khong append "title" nua - BE se tu sinh dang "Audio N"
+        // Chi gui ten khi da chon seri va co nhap, con lai BE tu sinh "Audio N"
+        if (seriesId && title.trim()) {
+          formData.set("title", title.trim());
+        }
         await createAction(formData);
       }
       onSaved();
@@ -158,6 +161,19 @@ function AudioFormModalContent({
             ))}
           </select>
         </div>
+        {!isEdit && seriesId && (
+          <div>
+            <label className="mb-1 block text-sm text-zinc-400">
+              Tên truyện
+            </label>
+            <Input
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              maxLength={255}
+              placeholder="Để trống sẽ tự đặt tên như cũ"
+            />
+          </div>
+        )}
         <div>
           <label className="mb-1 block text-sm text-zinc-400">Mô tả</label>
           <Textarea
