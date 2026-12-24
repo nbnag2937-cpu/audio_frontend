@@ -28,6 +28,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         lang="en"
         className={`${sansFont.variable} ${monoFont.variable} h-full antialiased`}
       >
+        <head>
+          {/* Google AdSense */}
+          <script
+            async
+            src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9703190540748235"
+            crossOrigin="anonymous"
+          />
+        </head>
         <body className="min-h-full flex flex-col">
           <TikTokChecker />
           {children}
