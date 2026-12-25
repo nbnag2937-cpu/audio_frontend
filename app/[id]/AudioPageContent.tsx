@@ -61,6 +61,7 @@ function AudioPageContent({ audioId }: AudioPageContentProps) {
   const [streamError, setStreamError] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [playbackRate, setPlaybackRate] = useState<PlaybackRate>(1);
+  const [volume, setVolume] = useState(1);
   const [sleepLabel, setSleepLabel] = useState<string | null>(null);
   const [isTopSleepMenuOpen, setIsTopSleepMenuOpen] = useState(false);
 
@@ -162,6 +163,26 @@ function AudioPageContent({ audioId }: AudioPageContentProps) {
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = playbackRate;
   }, [playbackRate]);
+
+  useEffect(() => {
+    const saved = Number(window.localStorage.getItem("audio_volume"));
+    if (
+      window.localStorage.getItem("audio_volume") !== null &&
+      saved >= 0 &&
+      saved <= 1
+    ) {
+      setVolume(saved);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume;
+  }, [volume, audio, activePartIndex]);
+
+  const handleChangeVolume = (next: number) => {
+    setVolume(next);
+    window.localStorage.setItem("audio_volume", String(next));
+  };
 
   useEffect(() => {
     return () => {
@@ -460,6 +481,8 @@ function AudioPageContent({ audioId }: AudioPageContentProps) {
           duration={activePart.durationSec}
           playbackRate={playbackRate}
           sleepLabel={sleepLabel}
+          volume={volume}
+          onChangeVolume={handleChangeVolume}
           onTogglePlay={handleTogglePlay}
           onSeek={handleSeek}
           onSkipPrev={handleSkipPrev}

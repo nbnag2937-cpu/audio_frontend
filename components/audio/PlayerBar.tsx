@@ -1,7 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { Play, Pause, SkipBack, SkipForward, Gauge, Moon } from "lucide-react";
+import { useRef, useState } from "react";
+import {
+  Play,
+  Pause,
+  SkipBack,
+  SkipForward,
+  Gauge,
+  Moon,
+  Volume1,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { PlaybackRate } from "@/types/audio";
 import { formatDuration } from "@/lib/format";
 import SpeedMenu from "./SpeedMenu";
@@ -15,6 +25,8 @@ interface PlayerBarProps {
   duration: number;
   playbackRate: PlaybackRate;
   sleepLabel: string | null;
+  volume: number;
+  onChangeVolume: (volume: number) => void;
   onTogglePlay: () => void;
   onSeek: (time: number) => void;
   onSkipPrev: () => void;
@@ -24,7 +36,7 @@ interface PlayerBarProps {
   onSelectSleepEndOfTrack: () => void;
 }
 
-type OpenMenu = "speed" | "sleep" | null;
+type OpenMenu = "speed" | "sleep" | "volume" | null;
 
 function PlayerBar({
   title,
@@ -34,6 +46,8 @@ function PlayerBar({
   duration,
   playbackRate,
   sleepLabel,
+  volume,
+  onChangeVolume,
   onTogglePlay,
   onSeek,
   onSkipPrev,
@@ -43,6 +57,9 @@ function PlayerBar({
   onSelectSleepEndOfTrack,
 }: PlayerBarProps) {
   const [openMenu, setOpenMenu] = useState<OpenMenu>(null);
+  const lastVolumeRef = useRef(1);
+  if (volume > 0) lastVolumeRef.current = volume;
+  const VolumeIcon = volume === 0 ? VolumeX : volume < 0.5 ? Volume1 : Volume2;
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-20 border-t border-[#F1D6E0] bg-[#FFF3F7]/95 backdrop-blur">
@@ -107,6 +124,50 @@ function PlayerBar({
                     setOpenMenu(null);
                   }}
                 />
+              )}
+            </div>
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() =>
+                  setOpenMenu((current) =>
+                    current === "volume" ? null : "volume",
+                  )
+                }
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[#F1D6E0] text-black sm:h-9 sm:w-9"
+                aria-label="Âm lượng"
+              >
+                <VolumeIcon size={16} />
+              </button>
+              {openMenu === "volume" && (
+                <div className="absolute bottom-full right-0 z-30 mb-2 flex w-48 items-center gap-2 rounded-xl border border-[#F1D6E0] bg-white p-3 shadow-lg">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onChangeVolume(volume === 0 ? lastVolumeRef.current : 0)
+                    }
+                    className="cursor-pointer text-black/70 hover:text-black"
+                    aria-label={volume === 0 ? "Bật tiếng" : "Tắt tiếng"}
+                  >
+                    <VolumeIcon size={18} />
+                  </button>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={Math.round(volume * 100)}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                      onChangeVolume(Number(e.target.value) / 100)
+                    }
+                    className="h-1 flex-1 cursor-pointer accent-[#D6336C]"
+                    aria-label="Âm lượng"
+                  />
+                  <span className="w-8 text-right text-xs text-black/60">
+                    {Math.round(volume * 100)}
+                  </span>
+                </div>
               )}
             </div>
 
