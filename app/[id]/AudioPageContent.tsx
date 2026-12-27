@@ -24,6 +24,7 @@ import { consumeAutoplayNext, markAutoplayNext } from "@/lib/autoplay";
 import EpisodeList from "@/components/audio/EpisodeList";
 import RecommendedList from "@/components/audio/RecommendedList";
 import PlayerBar from "@/components/audio/PlayerBar";
+import CommentSection from "@/components/comment/CommentSection";
 import SleepTimerMenu from "@/components/audio/SleepTimerMenu";
 import AdGateModal from "@/components/audio/AdGateModal";
 
@@ -468,6 +469,8 @@ function AudioPageContent({ audioId }: AudioPageContentProps) {
           activePartIndex={activePartIndex}
           onPlayPart={handlePlayPart}
         />
+
+        <CommentSection audioId={audioId} />
 
         <RecommendedList items={recommended} />
       </div>
