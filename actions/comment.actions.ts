@@ -11,6 +11,7 @@ export interface AdminComment {
   audioId: string;
   audioTitle: string;
   commenterId: string;
+  isReply: boolean;
 }
 
 type Scope = "admin" | "super";

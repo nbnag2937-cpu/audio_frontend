@@ -10,6 +10,7 @@ interface PublicComment {
   authorName: string;
   content: string;
   createdAt: string;
+  parentId: string | null;
 }
 
 function timeAgo(iso: string): string {
@@ -27,6 +28,7 @@ export default function CommentSection({ audioId }: { audioId: string }) {
   const [website, setWebsite] = useState(""); // honeypot: nguoi that khong thay
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [replyTo, setReplyTo] = useState<PublicComment | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -57,7 +59,12 @@ export default function CommentSection({ audioId }: { audioId: string }) {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, content, website }),
+          body: JSON.stringify({
+            name,
+            content,
+            website,
+            parentId: replyTo?.id,
+          }),
         },
       );
       const json = await res.json();
@@ -66,6 +73,7 @@ export default function CommentSection({ audioId }: { audioId: string }) {
       } else {
         window.localStorage.setItem("comment_name", name.trim());
         setContent("");
+        setReplyTo(null);
         await load();
       }
     } catch {
@@ -75,13 +83,55 @@ export default function CommentSection({ audioId }: { audioId: string }) {
     }
   }
 
+  const roots = comments.filter((c) => !c.parentId);
+  const repliesOf = new Map<string, PublicComment[]>();
+  for (const c of [...comments].reverse()) {
+    if (!c.parentId) continue;
+    repliesOf.set(c.parentId, [...(repliesOf.get(c.parentId) ?? []), c]);
+  }
+
+  function renderItem(c: PublicComment) {
+    return (
+      <div className="flex gap-3">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D6336C]/12 text-sm font-bold text-[#D6336C]">
+          {c.authorName.charAt(0).toUpperCase()}
+        </div>
+        <div className="min-w-0">
+          <p className="text-sm">
+            <span className="font-semibold text-black">{c.authorName}</span>{" "}
+            <span className="text-xs text-black/40">{timeAgo(c.createdAt)}</span>
+          </p>
+          <p className="whitespace-pre-wrap break-words text-sm text-black/80">
+            {c.content}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setReplyTo(c);
+              document
+                .getElementById("comment-form")
+                ?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }}
+            className="mt-1 cursor-pointer text-xs font-semibold text-[#D6336C] hover:underline"
+          >
+            Trả lời
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <section className="mt-6 rounded-2xl border border-[#F1D6E0] bg-white/70 p-5 sm:p-6">
       <h2 className="mb-4 text-lg font-bold text-black">
         Bình luận ({comments.length})
       </h2>
 
-      <form onSubmit={handleSubmit} className="mb-6 space-y-3">
+      <form
+        id="comment-form"
+        onSubmit={handleSubmit}
+        className="mb-6 space-y-3"
+      >
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -99,13 +149,25 @@ export default function CommentSection({ audioId }: { audioId: string }) {
           aria-hidden="true"
           className="absolute -left-[9999px] h-0 w-0 opacity-0"
         />
+        {replyTo && (
+          <p className="flex items-center gap-2 text-sm text-black/70">
+            Đang trả lời <b>{replyTo.authorName}</b>
+            <button
+              type="button"
+              onClick={() => setReplyTo(null)}
+              className="cursor-pointer text-xs text-[#D6336C] underline"
+            >
+              Hủy
+            </button>
+          </p>
+        )}
         <textarea
           value={content}
           onChange={(e) => setContent(e.target.value)}
           maxLength={500}
           required
           rows={3}
-          placeholder="Viết bình luận..."
+          placeholder={replyTo ? "Viết câu trả lời..." : "Viết bình luận..."}
           className="w-full rounded-lg border border-[#F1D6E0] bg-white px-3 py-2 text-sm text-black outline-none focus:border-[#D6336C]"
         />
         <div className="flex items-center gap-3">
@@ -114,37 +176,29 @@ export default function CommentSection({ audioId }: { audioId: string }) {
             disabled={busy}
             className="cursor-pointer rounded-lg bg-[#D6336C] px-5 py-2 text-sm font-semibold text-white hover:bg-[#AD1457] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {busy ? "Đang gửi..." : "Gửi bình luận"}
+            {busy ? "Đang gửi..." : replyTo ? "Gửi trả lời" : "Gửi bình luận"}
           </button>
           <span className="text-xs text-black/40">{content.length}/500</span>
         </div>
         {error && <p className="text-sm text-red-500">{error}</p>}
       </form>
 
-      {comments.length === 0 ? (
+      {roots.length === 0 ? (
         <p className="text-sm text-black/50">
           Chưa có bình luận nào, hãy là người đầu tiên.
         </p>
       ) : (
-        <ul className="space-y-4">
-          {comments.map((c) => (
-            <li key={c.id} className="flex gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D6336C]/12 text-sm font-bold text-[#D6336C]">
-                {c.authorName.charAt(0).toUpperCase()}
-              </div>
-              <div className="min-w-0">
-                <p className="text-sm">
-                  <span className="font-semibold text-black">
-                    {c.authorName}
-                  </span>{" "}
-                  <span className="text-xs text-black/40">
-                    {timeAgo(c.createdAt)}
-                  </span>
-                </p>
-                <p className="whitespace-pre-wrap break-words text-sm text-black/80">
-                  {c.content}
-                </p>
-              </div>
+        <ul className="space-y-5">
+          {roots.map((c) => (
+            <li key={c.id}>
+              {renderItem(c)}
+              {(repliesOf.get(c.id) ?? []).length > 0 && (
+                <ul className="mt-3 space-y-3 border-l-2 border-[#F1D6E0] pl-4 sm:ml-12">
+                  {(repliesOf.get(c.id) ?? []).map((r) => (
+                    <li key={r.id}>{renderItem(r)}</li>
+                  ))}
+                </ul>
+              )}
             </li>
           ))}
         </ul>

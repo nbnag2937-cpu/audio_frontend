@@ -18,7 +18,7 @@ export default function CommentManager({
   const [message, setMessage] = useState("");
 
   async function remove(id: string) {
-    if (!window.confirm("Xóa bình luận này?")) return;
+    if (!window.confirm("Xóa bình luận này (kèm các câu trả lời của nó)?")) return;
     const result = await deleteCommentAction(scope, id);
     if (result.error) return setMessage(result.error);
     setItems((list) => list.filter((c) => c.id !== id));
@@ -54,6 +54,11 @@ export default function CommentManager({
         >
           <div className="mb-1 flex flex-wrap items-center gap-2 text-sm">
             <span className="font-semibold text-white">{c.authorName}</span>
+            {c.isReply && (
+              <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-xs text-zinc-300">
+                Trả lời
+              </span>
+            )}
             <span className="text-xs text-zinc-500">#{c.commenterId}</span>
             <span className="text-xs text-zinc-500">
               {new Date(c.createdAt).toLocaleString("vi-VN")}
