@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Headphones, Search, X } from "lucide-react";
 import AllAudioSection from "@/components/AllAudioSection";
@@ -13,6 +13,7 @@ import {
   getTrendingTodayAction,
   listAudiosAction,
 } from "@/actions/user.actions";
+import { getLatestFromSeriesAction } from "@/actions/home-series.actions";
 import { AudioItem } from "@/types/audio";
 
 const MAX_SEARCH_RESULTS = 8;
@@ -27,9 +28,11 @@ function HomePageClient() {
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
   // Du lieu trang chu - lay tu API that thay vi mock
-  const [allAudios, setAllAudios] = useState<AudioItem[]>([]);
+  const [, setAllAudios] = useState<AudioItem[]>([]);
   const [trending, setTrending] = useState<AudioItem[]>([]);
   const [topListened, setTopListened] = useState<AudioItem[]>([]);
+  const [detective, setDetective] = useState<AudioItem[]>([]);
+  const [horror, setHorror] = useState<AudioItem[]>([]);
   const [totalAudio, setTotalAudio] = useState(0);
   // loading mac dinh la true vi lan render dau tien chac chan can cho fetch mount
   const [loading, setLoading] = useState(true);
@@ -43,15 +46,25 @@ function HomePageClient() {
     setLoading(true);
     setLoadError(false);
     try {
-      const [audiosRes, trendingRes, topListenedRes] = await Promise.all([
+      const [
+        audiosRes,
+        trendingRes,
+        topListenedRes,
+        detectiveRes,
+        horrorRes,
+      ] = await Promise.all([
         listAudiosAction({ page: 1, pageSize: HOME_PAGE_SIZE, sort: "newest" }),
         getTrendingTodayAction(SECTION_LIMIT),
         getTopListenedThisMonthAction(SECTION_LIMIT),
+        getLatestFromSeriesAction("trinh tham", SECTION_LIMIT),
+        getLatestFromSeriesAction("linh di", SECTION_LIMIT),
       ]);
       setAllAudios(audiosRes.items);
       setTotalAudio(audiosRes.total);
       setTrending(trendingRes);
       setTopListened(topListenedRes);
+      setDetective(detectiveRes);
+      setHorror(horrorRes);
       setLoadError(false);
     } catch {
       setLoadError(true);
@@ -106,10 +119,6 @@ function HomePageClient() {
   const hasQuery = query.trim().length > 0;
   const isDebouncePending = hasQuery && query.trim() !== debouncedQuery;
   const showDropdown = isSearchOpen && hasQuery;
-  const newReleaseAudio = useMemo(
-    () => allAudios.slice(0, SECTION_LIMIT),
-    [allAudios],
-  );
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -239,7 +248,8 @@ function HomePageClient() {
           </p>
         ) : (
           <div className="ts-audio section mt-5 flex flex-col gap-10">
-            <AudioSection title="Mới cập nhật" audio={newReleaseAudio} />
+            <AudioSection title="Truyện trinh thám mới nhất" audio={detective} />
+            <AudioSection title="Truyện linh dị mới" audio={horror} />
             <AudioSection title="Đang nghe nhiều" audio={trending} />
             <AudioSectionWithSort
               title="Top lượt nghe"
