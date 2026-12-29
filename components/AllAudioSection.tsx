@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ArrowRight, ChevronRight, Headphones } from "lucide-react";
 import { Button } from "./ui/button";
+import FitTitle from "./ui/FitTitle";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { listAudiosAction } from "@/actions/user.actions";
@@ -129,9 +130,7 @@ function AllAudioSection() {
                 </Button>
                 <div className="flex flex-col gap-1">
                   <div className="flex items-center gap-3">
-                    <h3 className="font-bold text-md truncate">
-                      {audio.title}
-                    </h3>
+                    <FitTitle text={audio.title} className="min-w-0" />
                     <div className="border px-1 w-fit text-[10px] font-semibold">
                       Audio Full
                     </div>

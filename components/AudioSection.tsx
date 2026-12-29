@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, Headphones } from "lucide-react";
 import { Button } from "./ui/button";
+import FitTitle from "./ui/FitTitle";
 import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import { AudioItem } from "@/types/audio";
@@ -55,7 +56,7 @@ function AudioSection(AudioSection: AudioSectionOptions) {
             key={audio.id}
             className="bg-white rounded-xl shrink-0 w-65 px-3 py-4 border border-[#F1D6E0] hover:border-[#D6336C] transition duration-400 flex flex-col gap-2 cursor-pointer"
           >
-            <h3 className="font-bold text-md truncate">{audio.title}</h3>
+            <FitTitle text={audio.title} />
             <div className="border px-1 w-fit text-[10px] font-semibold">
               Audio Full
             </div>

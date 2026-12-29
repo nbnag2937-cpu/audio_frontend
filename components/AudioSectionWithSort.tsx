@@ -2,6 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Headphones } from "lucide-react";
 import { Button } from "./ui/button";
+import FitTitle from "./ui/FitTitle";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getRankedAudiosAction } from "@/actions/user.actions"; // sua lai dung duong dan action cua ban
@@ -146,7 +147,7 @@ function RankedAudioList({
           key={audio.id}
           className="bg-white rounded-xl shrink-0 w-65 px-3 py-4 border hover:border-[#D6336C] transition duration-400 border-[#F1D6E0] flex flex-col gap-2 cursor-pointer"
         >
-          <h3 className="font-bold text-md truncate">{audio.title}</h3>
+          <FitTitle text={audio.title} />
           <div className="border px-1 w-fit text-[10px] font-semibold">
             Audio Full
           </div>
