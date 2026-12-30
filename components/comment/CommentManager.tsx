@@ -4,6 +4,8 @@ import { useState } from "react";
 import {
   blockCommenterAction,
   deleteCommentAction,
+  listAdminCommentsAction,
+  replyAsAdminAction,
   type AdminComment,
 } from "@/actions/comment.actions";
 
@@ -16,6 +18,25 @@ export default function CommentManager({
 }) {
   const [items, setItems] = useState(initial);
   const [message, setMessage] = useState("");
+  const [replyingId, setReplyingId] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState("");
+  const [sending, setSending] = useState(false);
+
+  async function sendReply(id: string) {
+    if (!replyText.trim()) return;
+    setSending(true);
+    const result = await replyAsAdminAction(scope, id, replyText.trim());
+    if (result.error) {
+      setSending(false);
+      return setMessage(result.error);
+    }
+    const fresh = await listAdminCommentsAction(scope);
+    setSending(false);
+    if (fresh.data) setItems(fresh.data);
+    setReplyingId(null);
+    setReplyText("");
+    setMessage("Đã gửi câu trả lời với nhãn Admin");
+  }
 
   async function remove(id: string) {
     if (!window.confirm("Xóa bình luận này (kèm các câu trả lời của nó)?")) return;
@@ -54,12 +75,19 @@ export default function CommentManager({
         >
           <div className="mb-1 flex flex-wrap items-center gap-2 text-sm">
             <span className="font-semibold text-white">{c.authorName}</span>
+            {c.isAdmin && (
+              <span className="rounded bg-[#B8F23A] px-1.5 py-0.5 text-xs font-bold text-black">
+                Admin
+              </span>
+            )}
             {c.isReply && (
               <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-xs text-zinc-300">
                 Trả lời
               </span>
             )}
-            <span className="text-xs text-zinc-500">#{c.commenterId}</span>
+            {!c.isAdmin && (
+              <span className="text-xs text-zinc-500">#{c.commenterId}</span>
+            )}
             <span className="text-xs text-zinc-500">
               {new Date(c.createdAt).toLocaleString("vi-VN")}
             </span>
@@ -68,7 +96,47 @@ export default function CommentManager({
           <p className="mb-3 whitespace-pre-wrap break-words text-sm text-zinc-200">
             {c.content}
           </p>
+          {replyingId === c.id && (
+            <div className="mb-3 space-y-2">
+              <textarea
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                maxLength={1000}
+                rows={3}
+                autoFocus
+                placeholder="Viết câu trả lời (hiện với nhãn Admin)..."
+                className="w-full rounded border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-white outline-none focus:border-[#B8F23A]"
+              />
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={sending}
+                  onClick={() => sendReply(c.id)}
+                  className="cursor-pointer rounded bg-[#B8F23A] px-3 py-1 text-xs font-semibold text-black disabled:opacity-60"
+                >
+                  {sending ? "Đang gửi..." : "Gửi trả lời"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setReplyingId(null)}
+                  className="cursor-pointer rounded border border-zinc-700 px-3 py-1 text-xs text-zinc-300"
+                >
+                  Hủy
+                </button>
+              </div>
+            </div>
+          )}
           <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setReplyingId(c.id);
+                setReplyText("");
+              }}
+              className="cursor-pointer rounded border border-[#B8F23A]/50 px-3 py-1 text-xs text-[#B8F23A] hover:bg-zinc-800"
+            >
+              Trả lời
+            </button>
             <button
               type="button"
               onClick={() => remove(c.id)}
@@ -76,6 +144,7 @@ export default function CommentManager({
             >
               Xóa
             </button>
+            {!c.isAdmin && (
             <button
               type="button"
               onClick={() => block(c)}
@@ -83,6 +152,7 @@ export default function CommentManager({
             >
               Chặn người này
             </button>
+            )}
           </div>
         </div>
       ))}

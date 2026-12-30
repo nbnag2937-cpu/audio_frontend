@@ -11,6 +11,7 @@ interface PublicComment {
   content: string;
   createdAt: string;
   parentId: string | null;
+  isAdmin?: boolean;
 }
 
 function timeAgo(iso: string): string {
@@ -99,6 +100,11 @@ export default function CommentSection({ audioId }: { audioId: string }) {
         <div className="min-w-0">
           <p className="text-sm">
             <span className="font-semibold text-black">{c.authorName}</span>{" "}
+            {c.isAdmin && (
+              <span className="rounded bg-[#D6336C] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                Admin
+              </span>
+            )}{" "}
             <span className="text-xs text-black/40">{timeAgo(c.createdAt)}</span>
           </p>
           <p className="whitespace-pre-wrap break-words text-sm text-black/80">
