@@ -10,10 +10,12 @@ import { Input } from "@/components/ui/input";
 import { formatListenCount } from "@/lib/format";
 import {
   getTopListenedThisMonthAction,
-  getTrendingTodayAction,
   listAudiosAction,
 } from "@/actions/user.actions";
-import { getLatestFromSeriesAction } from "@/actions/home-series.actions";
+import {
+  getLatestFromSeriesAction,
+  getListeningNowAction,
+} from "@/actions/home-series.actions";
 import { AudioItem } from "@/types/audio";
 
 const MAX_SEARCH_RESULTS = 8;
@@ -30,6 +32,22 @@ function HomePageClient() {
   // Du lieu trang chu - lay tu API that thay vi mock
   const [, setAllAudios] = useState<AudioItem[]>([]);
   const [trending, setTrending] = useState<AudioItem[]>([]);
+
+  // "Dang nghe nhieu": cap nhat thoi gian thuc (10 giay/lan, dung khi tab dang hien)
+  useEffect(() => {
+    let cancelled = false;
+    const refresh = async () => {
+      if (document.hidden) return;
+      const items = await getListeningNowAction(SECTION_LIMIT);
+      if (!cancelled) setTrending(items);
+    };
+    void refresh();
+    const timer = setInterval(refresh, 10_000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, []);
   const [topListened, setTopListened] = useState<AudioItem[]>([]);
   const [detective, setDetective] = useState<AudioItem[]>([]);
   const [horror, setHorror] = useState<AudioItem[]>([]);
@@ -48,20 +66,17 @@ function HomePageClient() {
     try {
       const [
         audiosRes,
-        trendingRes,
         topListenedRes,
         detectiveRes,
         horrorRes,
       ] = await Promise.all([
         listAudiosAction({ page: 1, pageSize: HOME_PAGE_SIZE, sort: "newest" }),
-        getTrendingTodayAction(SECTION_LIMIT),
         getTopListenedThisMonthAction(SECTION_LIMIT),
         getLatestFromSeriesAction("trinh tham", SECTION_LIMIT),
         getLatestFromSeriesAction("linh di", SECTION_LIMIT),
       ]);
       setAllAudios(audiosRes.items);
       setTotalAudio(audiosRes.total);
-      setTrending(trendingRes);
       setTopListened(topListenedRes);
       setDetective(detectiveRes);
       setHorror(horrorRes);

@@ -51,3 +51,14 @@ export async function getLatestFromSeriesAction(
     return [];
   }
 }
+
+/** "Dang nghe nhieu" thoi gian thuc: xep theo so nguoi dang nghe ngay luc nay */
+export async function getListeningNowAction(limit: number): Promise<AudioItem[]> {
+  try {
+    return await apiFetch<AudioItem[]>(
+      `/api/public/audios/listening-now?limit=${limit}`,
+    );
+  } catch {
+    return [];
+  }
+}
