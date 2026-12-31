@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useState } from "react";
 
 // 00:00 ngay 1/1/2027 theo gio Viet Nam (UTC+7)
@@ -12,6 +13,40 @@ const SPARKLES = Array.from({ length: 22 }, (_, i) => ({
   duration: (5 + ((i * 3) % 5)).toFixed(1),
   gold: i % 3 !== 0,
 }));
+
+const CHANNELS = [
+  { name: "Rắn Audio", src: "/channels/ran-audio.jpg" },
+  { name: "Hài đỏ Audio", src: "/channels/hai-do-audio.jpg" },
+];
+
+function ChannelLogo({
+  name,
+  src,
+  className = "",
+}: {
+  name: string;
+  src: string;
+  className?: string;
+}) {
+  return (
+    <div className={`flex flex-col items-center gap-2 ${className}`}>
+      <div className="rounded-full bg-linear-to-br from-[#FFE9A8] via-[#FFC93C] to-[#E59A1F] p-1 shadow-[0_0_24px_rgba(255,215,106,0.55)]">
+        <div className="rounded-full bg-white p-0.5">
+          <Image
+            src={src}
+            alt={`Logo kênh ${name}`}
+            width={112}
+            height={112}
+            className="h-20 w-20 rounded-full object-cover sm:h-24 sm:w-24 lg:h-28 lg:w-28"
+          />
+        </div>
+      </div>
+      <span className="rounded-full border border-[#FFD76A]/50 bg-black/15 px-3 py-0.5 text-xs font-semibold text-[#FFE9A8]">
+        {name}
+      </span>
+    </div>
+  );
+}
 
 function pad(n: number): string {
   return String(n).padStart(2, "0");
@@ -74,7 +109,9 @@ export default function NewYearBanner() {
           />
         ))}
 
-        <div className="relative">
+        <div className="relative flex items-center justify-between gap-4 lg:gap-8">
+          <ChannelLogo {...CHANNELS[0]} className="hidden sm:flex" />
+          <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#FFD76A] sm:text-sm">
             ✦ {arrived ? "Chúc mừng năm mới" : "Đón chào năm mới"} ✦
           </p>
@@ -124,6 +161,14 @@ export default function NewYearBanner() {
               </div>
             </>
           )}
+
+          <div className="mt-5 flex justify-center gap-6 sm:hidden">
+            {CHANNELS.map((c) => (
+              <ChannelLogo key={c.name} {...c} />
+            ))}
+          </div>
+          </div>
+          <ChannelLogo {...CHANNELS[1]} className="hidden sm:flex" />
         </div>
       </section>
     </div>
