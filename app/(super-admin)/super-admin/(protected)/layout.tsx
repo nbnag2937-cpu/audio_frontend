@@ -15,6 +15,7 @@ const NAV_ITEMS = [
   { href: "/super-admin/series", label: "Seri truyện" },
   { href: "/super-admin/shopee", label: "Link Shopee mặc định" },
   { href: "/super-admin/comments", label: "Bình luận" },
+  { href: "/super-admin/lixi", label: "Mã khóa Lixi" },
 ];
 
 export default async function SuperAdminProtectedLayout({
